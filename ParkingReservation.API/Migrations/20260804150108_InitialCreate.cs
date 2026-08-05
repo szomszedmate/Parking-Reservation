@@ -85,6 +85,18 @@ namespace ParkingReservation.API.Migrations
                 name: "IX_Reservations_ParkingSpotId",
                 table: "Reservations",
                 column: "ParkingSpotId");
+
+            migrationBuilder.Sql("CREATE EXTENSION IF NOT EXISTS btree_gist;");
+
+            migrationBuilder.Sql(@"
+                ALTER TABLE ""Reservations""
+                ADD CONSTRAINT ""EX_Reservations_NoOverlap""
+                EXCLUDE USING gist (
+                    ""ParkingSpotId"" WITH =,
+                    tstzrange(""StartTime"", ""EndTime"", '[)') WITH &&
+                )
+                WHERE (""Status"" = 'ACCEPTED');
+            ");
         }
 
         /// <inheritdoc />
@@ -98,6 +110,8 @@ namespace ParkingReservation.API.Migrations
 
             migrationBuilder.DropTable(
                 name: "ParkingSpots");
+
+            migrationBuilder.Sql("DROP EXTENSION IF EXISTS btree_gist;");
         }
     }
 }

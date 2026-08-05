@@ -27,9 +27,9 @@ namespace ParkingReservation.API.Data
             await db.SaveChangesAsync();
 
             db.AuthorizedRequesters.AddRange(
-                new AuthorizedRequester(restrictedSpots[0].Id, "Kovács Béla"),
-                new AuthorizedRequester(restrictedSpots[0].Id, "Nagy Anna"),
-                new AuthorizedRequester(restrictedSpots[1].Id, "Szabó Gábor")
+                new AuthorizedRequester(restrictedSpots[0].Id, "John Smith"),
+                new AuthorizedRequester(restrictedSpots[0].Id, "Anna Jones"),
+                new AuthorizedRequester(restrictedSpots[1].Id, "Peter Brown")
             );
             await db.SaveChangesAsync();
         }

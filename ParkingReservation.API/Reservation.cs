@@ -20,5 +20,14 @@ namespace ParkingReservation.API
             Status = status;
             RejectionReason = rejectionReason;
         }
+
+        public bool Cancel()
+        {
+            if (Status != ReservationStatus.ACCEPTED)
+                return false;
+
+            Status = ReservationStatus.CANCELLED;
+            return true;
+        }
     }
 }

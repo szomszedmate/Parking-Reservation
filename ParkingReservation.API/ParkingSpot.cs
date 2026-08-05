@@ -20,7 +20,12 @@ namespace ParkingReservation.API
         public void Reserve(DateTimeOffset startTime, DateTimeOffset endTime, string user)
         {
             Reservation reservation;
-            if (IsAvailableAt(startTime, endTime))
+
+            if (Type == SpotType.RESTRICTED && !IsAuthorized(user))
+            {
+                reservation = new Reservation(this.Id, startTime, endTime, user, ReservationStatus.REJECTED, "Requester is not authorized for this restricted parking spot");
+            }
+            else if (IsAvailableAt(startTime, endTime))
             {
                 reservation = new Reservation(this.Id, startTime, endTime, user, ReservationStatus.ACCEPTED, null);
             }
@@ -32,6 +37,17 @@ namespace ParkingReservation.API
             Reservations.Add(reservation);
         }
 
+        private bool IsAuthorized(string user)
+        {
+            foreach (AuthorizedRequester requester in AuthorizedRequesters)
+            {
+                if (string.Equals(requester.RequesterName, user, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+
+            return false;
+        }
+
         private bool IsAvailableAt(DateTimeOffset startTime, DateTimeOffset endTime)
         {
             bool available = true;
@@ -41,7 +57,7 @@ namespace ParkingReservation.API
                 {
                     available = false;
                     break;
-                } 
+                }
             }
 
             return available;

@@ -21,6 +21,7 @@ namespace ParkingReservation.API.Controllers
         {
             var spot = await _db.ParkingSpots
                 .Include(s => s.Reservations)
+                .Include(s => s.AuthorizedRequesters)
                 .FirstOrDefaultAsync(s => s.Id == dto.ParkingSpotId);
 
             if (spot is null)
@@ -51,6 +52,20 @@ namespace ParkingReservation.API.Controllers
             if (reservation is null)
                 return NotFound();
 
+            return Ok(reservation);
+        }
+
+        [HttpPost("{id}/cancel")]
+        public async Task<IActionResult> Cancel(int id)
+        {
+            var reservation = await _db.Reservations.FindAsync(id);
+            if (reservation is null)
+                return NotFound();
+
+            if (!reservation.Cancel())
+                return BadRequest($"Reservation {id} cannot be cancelled (current status: {reservation.Status}).");
+
+            await _db.SaveChangesAsync();
             return Ok(reservation);
         }
     }
